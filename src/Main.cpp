@@ -7,15 +7,16 @@
 // Entrypoint for LDPC Matrix Generator.
 
 #include <iostream>
+#include <ctrlc/CtrlC.hpp>
 
 #include <self/logger/Logger.hpp>
 #include <self/generate/GeneratorThread.hpp>
 
-static std::atomic_bool interrupted{false};
-
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
+    CtrlC::init();
+
     ThreadLogger logger("Main");
     LOG_INFO(logger, "Starting LDPC Matrix Generator.");
 
@@ -26,8 +27,7 @@ int main(const int argc, char* argv[])
 
     GeneratorThread generator(seed);
 
-    std::string line;
-    std::getline(std::cin, line);
+    CtrlC::wait();
 
     return 0;
 }

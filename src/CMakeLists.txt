@@ -9,6 +9,8 @@ target_include_directories(LdpcMatrixGenerator
 target_link_libraries(LdpcMatrixGenerator
     PRIVATE
         spdlog::spdlog_header_only
+        PhiARC::CtrlC
+        LdpcMatrixGenerator::Generate
 )
 
 add_subdirectory(generate)

@@ -11,6 +11,7 @@
 
 GeneratorThread::GeneratorThread(const uint64_t seed)
     : rng_(seed)
+    , logger_("Generator")
 {}
 
 void GeneratorThread::Run()

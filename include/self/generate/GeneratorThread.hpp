@@ -13,6 +13,7 @@
 
 #include <self/util/Queue.hpp>
 #include <self/generate/random/SeedRequest.hpp>
+#include <self/logger/Logger.hpp>
 
 class GeneratorThread
 {
@@ -24,4 +25,5 @@ public:
 private:
     std::mt19937_64 rng_;
     BlockingQueue<SeedRequest> requests_{};
+    ThreadLogger logger_;
 };
