@@ -18,12 +18,15 @@
 class GeneratorThread
 {
 public:
-    explicit GeneratorThread(uint64_t seed);
+    GeneratorThread(uint64_t seed, BlockingQueue<SeedRequest>& requests);
 
     void Run();
 
+    size_t GetMatrixGenerateSeed(uint64_t& seed);
+
 private:
     std::mt19937_64 rng_;
-    BlockingQueue<SeedRequest> requests_{};
+    size_t index_ = 0;
+    BlockingQueue<SeedRequest>& requests_;
     ThreadLogger logger_;
 };

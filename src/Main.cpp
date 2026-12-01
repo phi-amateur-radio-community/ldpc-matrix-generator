@@ -15,7 +15,7 @@
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
-    CtrlC::init();
+    CtrlC::Init();
 
     ThreadLogger logger("Main");
     LOG_INFO(logger, "Starting LDPC Matrix Generator.");
@@ -25,9 +25,14 @@ int main(const int argc, char* argv[])
     else seed = std::stoul(argv[0], nullptr, 16);
     LOG_INFO(logger, "Running seed: {}", seed);
 
-    GeneratorThread generator(seed);
+    BlockingQueue<SeedRequest> seed_requests;
 
-    CtrlC::wait();
+    GeneratorThread generator(seed, seed_requests);
+    std::jthread generatorThread(&GeneratorThread::Run, &generator);
+
+    CtrlC::Wait();
+
+    seed_requests.Close();
 
     return 0;
 }
