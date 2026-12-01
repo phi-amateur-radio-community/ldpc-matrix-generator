@@ -7,3 +7,4 @@ target_include_directories(LdpcMatrixGenerator
 )
 
 add_subdirectory(generate)
+add_subdirectory(util)

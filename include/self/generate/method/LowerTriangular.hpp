@@ -12,6 +12,6 @@
 #include <self/generate/Matrix.hpp>
 
 namespace LowerTriangular
-{   
+{
     void Fill(SparseMatrix& matrix);
 }
