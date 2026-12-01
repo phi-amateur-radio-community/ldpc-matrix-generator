@@ -14,13 +14,14 @@
 #include <self/util/Queue.hpp>
 #include <self/generate/random/SeedRequest.hpp>
 
-class GeneratorTread
+class GeneratorThread
 {
 public:
-    GeneratorTread();
+    explicit GeneratorThread(uint64_t seed);
+
     void Run();
 
 private:
     std::mt19937_64 rng_;
-    BlockingQueue<SeedRequest> requests_;
+    BlockingQueue<SeedRequest> requests_{};
 };

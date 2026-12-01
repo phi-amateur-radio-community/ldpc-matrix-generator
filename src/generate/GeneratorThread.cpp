@@ -7,9 +7,11 @@
 // Thread for generator manager.
 
 
-#include <self/generate/GeneratorTread.hpp>
+#include <self/generate/GeneratorThread.hpp>
 
-GeneratorTread::GeneratorTread()
-{
-    ;
-}
+GeneratorThread::GeneratorThread(const uint64_t seed)
+    : rng_(seed)
+{}
+
+void GeneratorThread::Run()
+{}
