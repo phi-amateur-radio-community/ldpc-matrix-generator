@@ -5,3 +5,5 @@ target_include_directories(LdpcMatrixGenerator_Generate
         PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
 )
+
+target_link_libraries(LdpcMatrixGenerator_Generate PRIVATE LdpcMatrixGenerator::Util)

@@ -2,8 +2,13 @@ add_executable(LdpcMatrixGenerator Main.cpp)
 target_compile_features(LdpcMatrixGenerator PRIVATE cxx_std_23)
 
 target_include_directories(LdpcMatrixGenerator
-        PUBLIC
+    PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+)
+
+target_link_libraries(LdpcMatrixGenerator
+    PRIVATE
+        spdlog::spdlog_header_only
 )
 
 add_subdirectory(generate)

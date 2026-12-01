@@ -6,7 +6,12 @@
 // Path /src/Main.cpp
 // Entrypoint for LDPC Matrix Generator.
 
+#include <self/logger/Logger.hpp>
+
 int main(const int argc, char* argv[])
 {
+    Logger::InitLogger();
+    ThreadLogger logger("Main");
+    LOG_INFO(logger, "Starting LDPC Matrix Generator.");
     return 0;
 }

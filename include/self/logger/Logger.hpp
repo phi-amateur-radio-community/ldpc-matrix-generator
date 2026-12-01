@@ -1,0 +1,55 @@
+// =======================================================================
+// Copyright (c) 2026 PhiARC
+// Licensed under the Apache 2.0.
+// https://github.com/phi-amateur-radio-community/ldpc-matrix-generator
+// =======================================================================
+// Path /include/self/logger/Logger.hpp
+// Header for logger.
+
+
+#pragma once
+
+#include <spdlog/spdlog.h>
+
+namespace Logger
+{
+    inline spdlog::logger* logger = spdlog::default_logger_raw();
+    inline void InitLogger()
+    {
+        spdlog::set_pattern("[%Y-%m-%dT%H:%M:%S.%e] [%l] [%s:%#] [%!] %v");
+    }
+}
+
+#define LOG_TRACE(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::trace, __VA_ARGS__)
+#define LOG_INFO(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::info, __VA_ARGS__)
+#define LOG_WARN(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::warn, __VA_ARGS__)
+#define LOG_ERROR(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::error, __VA_ARGS__)
+#define LOG_CRITICAL(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::critical, __VA_ARGS__)
+
+class ThreadLogger
+{
+public:
+    explicit ThreadLogger(std::string name)
+        : name_(std::move(name)) {}
+
+    template<typename... Args>
+    void log(
+        const char* file,
+        const int line,
+        const char* func,
+        const spdlog::level::level_enum level,
+        fmt::format_string<Args...> format,
+        Args&&... args)
+    {
+        Logger::logger->log(
+            spdlog::source_loc{file, line, func},
+            level,
+            "[Thread {}] {}",
+            name_,
+            fmt::format(format, std::forward<Args>(args)...)
+        );
+    }
+
+private:
+    std::string name_;
+};
