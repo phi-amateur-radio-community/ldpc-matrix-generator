@@ -5,3 +5,5 @@ target_include_directories(LdpcMatrixGenerator
         PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
 )
+
+add_subdirectory(generate)
