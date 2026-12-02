@@ -39,7 +39,6 @@ void WorkerThread::Run(const std::stop_token& st)
         LOG_DEBUG(logger_, "Push request");
 
         cv.wait(lock, [&completed] {return completed;});
-
         LOG_DEBUG(logger_, "Complete request {}", seed);
 
         sleep(10);

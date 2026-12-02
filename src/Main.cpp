@@ -12,20 +12,24 @@
 #include <self/log/Logger.hpp>
 #include <self/generate/GeneratorManagerThread.hpp>
 #include <self/thread/WorkerThread.hpp>
+#include <self/conf/Config.hpp>
 
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
     CtrlC::Init();
 
-    spdlog::set_level(spdlog::level::trace); // TODO(log): For Debug
+    std::string path;
+    if (argc <= 1) path = "config.toml";
+    else path = argv[1];
+    Config config(path);
+
+    spdlog::set_level(config.general.log_level);
 
     ThreadLogger logger("Main");
     LOG_INFO(logger, "Starting LDPC Matrix Generator.");
 
-    uint64_t seed;
-    if (argc == 0) seed = std::random_device{}();
-    else seed = std::stoul(argv[0], nullptr, 16);
+    uint64_t seed = config.general.seed;
     LOG_INFO(logger, "Running seed: {}", seed);
 
     BlockingQueue<SeedRequest> seed_requests;

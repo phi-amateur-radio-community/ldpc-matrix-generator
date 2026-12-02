@@ -1,0 +1,26 @@
+// =======================================================================
+// Copyright (c) 2026 PhiARC
+// Licensed under the Apache 2.0.
+// https://github.com/phi-amateur-radio-community/ldpc-matrix-generator
+// =======================================================================
+// Path /src/conf/Config.cpp
+// Configure.
+
+
+#include <random>
+#include <self/conf/Config.hpp>
+
+#include <toml++/toml.hpp>
+
+Config::Config(const std::string_view& log_path)
+{
+    toml::table config = toml::parse_file(log_path);
+
+    general.log_level = spdlog::level::from_str(config["General"]["LogLevel"].value_or("info"));
+    general.workers = config["General"]["Workers"].value_or(8);
+    general.seed = config["General"]["Seed"].value_or(std::random_device{}());
+
+    ldpc.check = config["LDPC"]["Check"].value_or(64);
+    ldpc.data = config["LDPC"]["Data"].value_or(64);
+    ldpc.row_width = config["LDPC"]["RowWidth"].value_or(6);
+}

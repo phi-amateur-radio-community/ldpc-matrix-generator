@@ -1,0 +1,9 @@
+[General]
+LogLevel = "trace"
+Workers = 3
+Seed = 0x0001
+
+[Matrix]
+Check = 64
+Data = 64
+RowWidth = 6

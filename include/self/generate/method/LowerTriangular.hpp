@@ -9,9 +9,11 @@
 
 #pragma once
 
+#include <random>
+
 #include <self/generate/Matrix.hpp>
 
 namespace LowerTriangular
 {
-    void Fill(SparseMatrix& matrix);
+    void Fill(SparseMatrix& matrix, std::mt19937_64& rng);
 }
