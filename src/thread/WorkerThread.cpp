@@ -12,8 +12,17 @@
 
 #include <self/thread/WorkerThread.hpp>
 
-WorkerThread::WorkerThread(const size_t& number, BlockingQueue<SeedRequest>& seeds, BlockingQueue<RecordRequest>& recorder)
+#include "self/generate/method/LowerTriangular.hpp"
+
+WorkerThread::WorkerThread(
+    const size_t& number,
+    const Config& config,
+    BlockingQueue<SeedRequest>& seeds,
+    BlockingQueue<RecordRequest>& recorder
+)
     : logger_(std::format("Worker {}", number))
+    , config_(config)
+    , matrix_(config_.ldpc.width, config_.ldpc.height)
     , seeds_(seeds)
     , recorder_(recorder)
 {}
@@ -22,7 +31,6 @@ void WorkerThread::Run(const std::stop_token& st)
 {
     std::condition_variable_any cv;
     size_t index = 0;
-    std::mt19937_64 rng;
 
     LOG_INFO(logger_, "Started");
 
@@ -38,8 +46,14 @@ void WorkerThread::Run(const std::stop_token& st)
 
         cv.wait(lock, [&completed] {return completed;});
         LOG_DEBUG(logger_, "Complete request {}", seed);
+        std::mt19937_64 rng(seed);
+
+        LowerTriangular::Fill(matrix_, rng);
+        LOG_TRACE(logger_, "Generate matrix \n{}", matrix_);
 
         sleep(10);
+
+        matrix_.data.clear();
     }
 
     LOG_INFO(logger_, "Stopped");

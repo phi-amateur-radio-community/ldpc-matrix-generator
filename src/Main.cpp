@@ -6,16 +6,12 @@
 // Path /src/Main.cpp
 // Entrypoint for LDPC Matrix Generator.
 
-#include <iostream>
 #include <ctrlc/CtrlC.hpp>
 
 #include <self/log/Logger.hpp>
 #include <self/generate/GeneratorManagerThread.hpp>
 #include <self/thread/WorkerThread.hpp>
 #include <self/conf/Config.hpp>
-
-#include <self/generate/Matrix.hpp>
-#include <self/generate/method/LowerTriangular.hpp>
 
 int main(const int argc, char* argv[])
 {
@@ -48,7 +44,7 @@ int main(const int argc, char* argv[])
     workers.reserve(config.general.workers);
 
     for (size_t i = 0; i < config.general.workers; i++)
-        workers.emplace_back(i, seed_requests, record_requests);
+        workers.emplace_back(i, config, seed_requests, record_requests);
 
     std::vector<std::jthread> worker_threads;
     worker_threads.reserve(workers.size());
@@ -56,13 +52,6 @@ int main(const int argc, char* argv[])
     for (WorkerThread& thread : workers)
         worker_threads.emplace_back(&WorkerThread::Run, thread);
     LOG_DEBUG(logger, "Worker threads started");
-
-    {// Test
-        SparseMatrix matrix{config.ldpc.width, config.ldpc.height};
-        std::mt19937_64 rng(1);
-        LowerTriangular::Fill(matrix, rng);
-        LOG_DEBUG(logger, "Get Matrix: \n{}", matrix);
-    }
 
     CtrlC::Wait();
     LOG_INFO(logger, "Prepare to exit");

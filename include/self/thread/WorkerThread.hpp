@@ -14,11 +14,15 @@
 #include <self/log/Logger.hpp>
 #include <self/tester/RecordRequest.hpp>
 
+#include "self/conf/Config.hpp"
+#include "self/generate/Matrix.hpp"
+
 class WorkerThread
 {
 public:
     WorkerThread(
         const size_t& number,
+        const Config& config,
         BlockingQueue<SeedRequest>& seeds,
         BlockingQueue<RecordRequest>& recorder
     );
@@ -27,6 +31,10 @@ public:
 
 private:
     ThreadLogger logger_;
+
+    const Config& config_;
+
+    SparseMatrix matrix_;
 
     BlockingQueue<SeedRequest>& seeds_;
     BlockingQueue<RecordRequest>& recorder_;

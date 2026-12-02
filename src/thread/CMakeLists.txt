@@ -9,4 +9,5 @@ target_include_directories(LdpcMatrixGenerator_Thread
 target_link_libraries(LdpcMatrixGenerator_Thread
     PRIVATE
         spdlog::spdlog_header_only
+        LdpcMatrixGenerator::Generate
 )
