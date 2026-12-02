@@ -13,5 +13,9 @@ struct SeedRequest
 {
     std::uint64_t* seed;
     size_t* index;
-    std::condition_variable* cv;
+
+    bool* completed;
+
+    std::mutex* mutex;
+    std::condition_variable_any* cv;
 };

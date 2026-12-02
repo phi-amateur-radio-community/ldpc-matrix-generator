@@ -3,7 +3,7 @@
 // Licensed under the Apache 2.0.
 // https://github.com/phi-amateur-radio-community/ldpc-matrix-generator
 // =======================================================================
-// Path /include/self/logger/Logger.hpp
+// Path /include/self/log/Logger.hpp
 // Header for logger.
 
 
@@ -21,6 +21,7 @@ namespace Logger
 }
 
 #define LOG_TRACE(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::trace, __VA_ARGS__)
+#define LOG_DEBUG(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::debug, __VA_ARGS__)
 #define LOG_INFO(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::info, __VA_ARGS__)
 #define LOG_WARN(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::warn, __VA_ARGS__)
 #define LOG_ERROR(logger, ...) (logger).log(__FILE__, __LINE__, __func__, spdlog::level::error, __VA_ARGS__)

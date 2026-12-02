@@ -9,13 +9,16 @@
 #include <iostream>
 #include <ctrlc/CtrlC.hpp>
 
-#include <self/logger/Logger.hpp>
-#include <self/generate/GeneratorThread.hpp>
+#include <self/log/Logger.hpp>
+#include <self/generate/GeneratorManagerThread.hpp>
+#include <self/thread/WorkerThread.hpp>
 
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
     CtrlC::Init();
+
+    spdlog::set_level(spdlog::level::trace); // TODO(log): For Debug
 
     ThreadLogger logger("Main");
     LOG_INFO(logger, "Starting LDPC Matrix Generator.");
@@ -26,13 +29,41 @@ int main(const int argc, char* argv[])
     LOG_INFO(logger, "Running seed: {}", seed);
 
     BlockingQueue<SeedRequest> seed_requests;
+    BlockingQueue<RecordRequest> record_requests;
 
-    GeneratorThread generator(seed, seed_requests);
-    std::jthread generatorThread(&GeneratorThread::Run, &generator);
+    LOG_DEBUG(logger, "Queue initialized");
+
+    GeneratorManagerThread generator(seed, seed_requests);
+    std::jthread generatorThread(&GeneratorManagerThread::Run, &generator);
+    LOG_DEBUG(logger, "Generator thread started");
+
+    std::vector<WorkerThread> workers = {
+        {0, seed_requests, record_requests},
+        {1, seed_requests, record_requests},
+        {2, seed_requests, record_requests},
+    };
+
+    std::vector<std::jthread> worker_threads;
+    worker_threads.reserve(workers.size());
+
+    for (WorkerThread& thread : workers)
+        worker_threads.emplace_back(&WorkerThread::Run, thread);
+    LOG_DEBUG(logger, "Worker threads started");
 
     CtrlC::Wait();
+    LOG_INFO(logger, "Prepare to exit");
+
+    for (std::jthread& worker_thread : worker_threads)
+        worker_thread.request_stop();
+    LOG_DEBUG(logger, "Worker thread be requested stop");
+
+    for (std::jthread& worker_thread : worker_threads)
+        worker_thread.join();
+    LOG_INFO(logger, "Worker thread stopped");
 
     seed_requests.Close();
+    record_requests.Close();
+    LOG_INFO(logger, "Queue stopped");
 
     return 0;
 }

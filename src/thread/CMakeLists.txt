@@ -1,0 +1,12 @@
+add_library(LdpcMatrixGenerator_Thread WorkerThread.cpp)
+add_library(LdpcMatrixGenerator::Thread ALIAS LdpcMatrixGenerator_Thread)
+
+target_include_directories(LdpcMatrixGenerator_Thread
+    PUBLIC
+        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+)
+
+target_link_libraries(LdpcMatrixGenerator_Thread
+    PRIVATE
+        spdlog::spdlog_header_only
+)

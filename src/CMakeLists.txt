@@ -12,7 +12,9 @@ target_link_libraries(LdpcMatrixGenerator
         PhiARC::CtrlC
         LdpcMatrixGenerator::Generate
         LdpcMatrixGenerator::Util
+        LdpcMatrixGenerator::Thread
 )
 
 add_subdirectory(generate)
 add_subdirectory(util)
+add_subdirectory(thread)

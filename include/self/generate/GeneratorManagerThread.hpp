@@ -3,7 +3,7 @@
 // Licensed under the Apache 2.0.
 // https://github.com/phi-amateur-radio-community/ldpc-matrix-generator
 // =======================================================================
-// Path /include/self/generate/GeneratorThread.hpp
+// Path /include/self/generate/GeneratorManagerThread.hpp
 // Header for generator manager thread.
 
 
@@ -13,12 +13,12 @@
 
 #include <self/util/Queue.hpp>
 #include <self/generate/random/SeedRequest.hpp>
-#include <self/logger/Logger.hpp>
+#include <self/log/Logger.hpp>
 
-class GeneratorThread
+class GeneratorManagerThread
 {
 public:
-    GeneratorThread(uint64_t seed, BlockingQueue<SeedRequest>& requests);
+    GeneratorManagerThread(uint64_t seed, BlockingQueue<SeedRequest>& requests);
 
     void Run();
 
