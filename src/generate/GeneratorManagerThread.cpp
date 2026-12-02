@@ -8,12 +8,16 @@
 
 
 #include <self/generate/GeneratorManagerThread.hpp>
+#include <self/generate/method/LowerTriangular.hpp>
 
-GeneratorManagerThread::GeneratorManagerThread(const uint64_t seed, BlockingQueue<SeedRequest>& requests)
-    : rng_(seed)
+GeneratorManagerThread::GeneratorManagerThread(const Config& config, BlockingQueue<SeedRequest>& requests)
+    : rng_(config.general.seed)
     , requests_(requests)
     , logger_("Generator")
-{}
+    , weight_(config.ldpc.row_width, config.ldpc.sigma, config.ldpc.width)
+{
+    LowerTriangular::Init(weight_);
+}
 
 void GeneratorManagerThread::Run()
 {

@@ -3,7 +3,8 @@ LogLevel = "trace"
 Workers = 3
 Seed = 0x0001
 
-[Matrix]
-Check = 64
-Data = 64
-RowWidth = 6
+[LDPC]
+Check = 16
+Data = 16
+RowWidth = 6.0
+Sigma = 0.5

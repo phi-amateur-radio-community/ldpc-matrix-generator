@@ -12,11 +12,31 @@
 #include <cstdint>
 #include <vector>
 
+struct OffsetLocation
+{
+    size_t index;
+    size_t offset;
+};
+
+namespace MatrixUtil
+{
+    size_t GetLocation(size_t width, size_t row, size_t column);
+    OffsetLocation GetOffset(size_t location);
+    OffsetLocation GetOffset(size_t width, size_t row, size_t column);
+}
+
 struct Matrix
 {
-    std::vector<uint8_t> data;
+    std::vector<uint64_t> data;
     size_t width;
     size_t height;
+
+    Matrix(size_t width, size_t height);
+
+    [[nodiscard]] bool Get(size_t location) const;
+    [[nodiscard]] bool Get(size_t row, size_t column) const;
+    void Set(size_t location);
+    void Set(size_t row, size_t column);
 };
 
 struct SparseMatrix
@@ -35,3 +55,7 @@ struct TannerMatrix
     size_t width;
     size_t height;
 };
+
+Matrix ToMatrix(const SparseMatrix& matrix);
+
+#include <self/generate/MatrixFormatter.tpp>

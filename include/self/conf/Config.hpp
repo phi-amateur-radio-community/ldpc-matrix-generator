@@ -25,7 +25,11 @@ struct Config
     {
         size_t check;
         size_t data;
-        size_t row_width;
+        double row_width;
+        double sigma;
+
+        size_t width;
+        size_t height;
     };
 
     General general{};

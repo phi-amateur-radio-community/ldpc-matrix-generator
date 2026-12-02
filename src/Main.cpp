@@ -14,6 +14,9 @@
 #include <self/thread/WorkerThread.hpp>
 #include <self/conf/Config.hpp>
 
+#include <self/generate/Matrix.hpp>
+#include <self/generate/method/LowerTriangular.hpp>
+
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
@@ -37,15 +40,15 @@ int main(const int argc, char* argv[])
 
     LOG_DEBUG(logger, "Queue initialized");
 
-    GeneratorManagerThread generator(seed, seed_requests);
+    GeneratorManagerThread generator(config, seed_requests);
     std::jthread generatorThread(&GeneratorManagerThread::Run, &generator);
     LOG_DEBUG(logger, "Generator thread started");
 
-    std::vector<WorkerThread> workers = {
-        {0, seed_requests, record_requests},
-        {1, seed_requests, record_requests},
-        {2, seed_requests, record_requests},
-    };
+    std::vector<WorkerThread> workers;
+    workers.reserve(config.general.workers);
+
+    for (size_t i = 0; i < config.general.workers; i++)
+        workers.emplace_back(i, seed_requests, record_requests);
 
     std::vector<std::jthread> worker_threads;
     worker_threads.reserve(workers.size());
@@ -53,6 +56,13 @@ int main(const int argc, char* argv[])
     for (WorkerThread& thread : workers)
         worker_threads.emplace_back(&WorkerThread::Run, thread);
     LOG_DEBUG(logger, "Worker threads started");
+
+    {// Test
+        SparseMatrix matrix{config.ldpc.width, config.ldpc.height};
+        std::mt19937_64 rng(1);
+        LowerTriangular::Fill(matrix, rng);
+        LOG_DEBUG(logger, "Get Matrix: \n{}", matrix);
+    }
 
     CtrlC::Wait();
     LOG_INFO(logger, "Prepare to exit");

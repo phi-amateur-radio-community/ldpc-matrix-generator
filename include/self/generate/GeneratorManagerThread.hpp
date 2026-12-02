@@ -13,12 +13,17 @@
 
 #include <self/util/Queue.hpp>
 #include <self/generate/random/SeedRequest.hpp>
+#include <self/generate/random/Gaussian.hpp>
 #include <self/log/Logger.hpp>
+#include <self/conf/Config.hpp>
 
 class GeneratorManagerThread
 {
 public:
-    GeneratorManagerThread(uint64_t seed, BlockingQueue<SeedRequest>& requests);
+    GeneratorManagerThread(
+        const Config& config,
+        BlockingQueue<SeedRequest>& requests
+    );
 
     void Run();
 
@@ -29,4 +34,6 @@ private:
     size_t index_ = 0;
     BlockingQueue<SeedRequest>& requests_;
     ThreadLogger logger_;
+
+    GaussianWeight weight_;
 };

@@ -12,10 +12,8 @@
 
 #include <self/thread/WorkerThread.hpp>
 
-#include "spdlog/fmt/bundled/color.h"
-
 WorkerThread::WorkerThread(const size_t& number, BlockingQueue<SeedRequest>& seeds, BlockingQueue<RecordRequest>& recorder)
-    : logger_(fmt::format("Worker {}", number))
+    : logger_(std::format("Worker {}", number))
     , seeds_(seeds)
     , recorder_(recorder)
 {}

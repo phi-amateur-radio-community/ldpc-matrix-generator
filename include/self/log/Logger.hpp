@@ -39,7 +39,7 @@ public:
         const int line,
         const char* func,
         const spdlog::level::level_enum level,
-        fmt::format_string<Args...> format,
+        std::format_string<Args...> format,
         Args&&... args)
     {
         Logger::logger->log(
@@ -47,7 +47,7 @@ public:
             level,
             "[Thread {}] {}",
             name_,
-            fmt::format(format, std::forward<Args>(args)...)
+            std::format(format, std::forward<Args>(args)...)
         );
     }
 

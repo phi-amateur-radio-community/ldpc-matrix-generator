@@ -22,5 +22,9 @@ Config::Config(const std::string_view& log_path)
 
     ldpc.check = config["LDPC"]["Check"].value_or(64);
     ldpc.data = config["LDPC"]["Data"].value_or(64);
-    ldpc.row_width = config["LDPC"]["RowWidth"].value_or(6);
+    ldpc.row_width = config["LDPC"]["RowWidth"].value_or(6.0);
+    ldpc.sigma = config["LDPC"]["Sigma"].value_or(0.5);
+
+    ldpc.height = ldpc.check;
+    ldpc.width = ldpc.check + ldpc.data;
 }
