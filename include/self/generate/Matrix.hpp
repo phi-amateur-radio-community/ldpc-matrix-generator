@@ -41,6 +41,7 @@ struct Matrix
 
 struct SparseMatrix
 {
+    std::vector<size_t> index;
     std::vector<size_t> data;
     size_t width;
     size_t height;

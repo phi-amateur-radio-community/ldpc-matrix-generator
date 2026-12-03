@@ -7,12 +7,14 @@
 // Thread for worker.
 
 
+#include <iostream>
+#include <self/thread/WorkerThread.hpp>
+
 #include <random>
 #include <unistd.h>
 
-#include <self/thread/WorkerThread.hpp>
-
-#include "self/generate/method/LowerTriangular.hpp"
+#include <self/generate/method/LowerTriangular.hpp>
+#include <self/tester/Encoder.hpp>
 
 WorkerThread::WorkerThread(
     const size_t& number,
@@ -50,6 +52,33 @@ void WorkerThread::Run(const std::stop_token& st)
 
         LowerTriangular::Fill(matrix_, rng);
         LOG_TRACE(logger_, "Generate matrix \n{}", matrix_);
+
+        {// Test
+            LdpcEncoder encoder(matrix_);
+
+            std::vector<uint64_t> code;
+            code.reserve(matrix_.width);
+
+            for (size_t i = 0; i < matrix_.width - matrix_.height; i++)
+                code.push_back(TestData::data[i]);
+
+            encoder.Load(code);
+            for (uint64_t data : code)
+                std::cout << std::format("{:064b}", data) << std::endl;
+            for (size_t j = 0; j < matrix_.width - matrix_.height; j++)
+                std::cout << std::format("{:064b}", 0) << std::endl;
+            LOG_INFO(logger_, "");
+
+            for (size_t i = 0; i < matrix_.height; i++)
+            {
+                encoder.EncodeStep();
+                for (uint64_t data : code)
+                    std::cout << std::format("{:064b}", data) << std::endl;
+                for (size_t j = 0; j < matrix_.width - matrix_.height - i - 1; j++)
+                    std::cout << std::format("{:064b}", 0) << std::endl;
+                LOG_INFO(logger_, "");
+            }
+        }
 
         sleep(10);
 

@@ -13,6 +13,8 @@
 #include <self/thread/WorkerThread.hpp>
 #include <self/conf/Config.hpp>
 
+#include "self/tester/Encoder.hpp"
+
 int main(const int argc, char* argv[])
 {
     Logger::InitLogger();
@@ -28,8 +30,10 @@ int main(const int argc, char* argv[])
     ThreadLogger logger("Main");
     LOG_INFO(logger, "Starting LDPC Matrix Generator.");
 
-    uint64_t seed = config.general.seed;
-    LOG_INFO(logger, "Running seed: {}", seed);
+    LOG_INFO(logger, "Running seed: {}", config.general.seed);
+
+    TestData::Init(config.test.seed, config.test.length);
+    LOG_DEBUG(logger, "Test data initialized");
 
     BlockingQueue<SeedRequest> seed_requests;
     BlockingQueue<RecordRequest> record_requests;

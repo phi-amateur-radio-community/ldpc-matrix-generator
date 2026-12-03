@@ -19,6 +19,7 @@ struct Config
         spdlog::level::level_enum log_level;
         size_t workers;
         uint64_t seed;
+        uint64_t data_seed;
     };
 
     struct Ldpc
@@ -32,8 +33,15 @@ struct Config
         size_t height;
     };
 
+    struct Test
+    {
+        uint64_t seed;
+        size_t length;
+    };
+
     General general{};
     Ldpc ldpc{};
+    Test test{};
 
     explicit Config(const std::string_view& log_path);
 };

@@ -1,10 +1,14 @@
 [General]
 LogLevel = "trace"
-Workers = 3
+Workers = 1
 Seed = 0x0001
 
 [LDPC]
-Check = 16
-Data = 16
-RowWidth = 6.0
+Check = 4
+Data = 4
+RowWidth = 2.0
 Sigma = 0.5
+
+[Test]
+Seed = 0x0001
+Length = 64

@@ -14,9 +14,11 @@ target_link_libraries(LdpcMatrixGenerator
         LdpcMatrixGenerator::Util
         LdpcMatrixGenerator::Thread
         LdpcMatrixGenerator::Conf
+        LdpcMatrixGenerator::Tester
 )
 
 add_subdirectory(generate)
 add_subdirectory(util)
 add_subdirectory(thread)
 add_subdirectory(conf)
+add_subdirectory(tester)

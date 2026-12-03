@@ -16,10 +16,11 @@ void LowerTriangular::Init(GaussianWeight& weight)
 
 void LowerTriangular::Fill(SparseMatrix& matrix, std::mt19937_64& rng)
 {
+    matrix.index.push_back(0);
     for (size_t row_number = 0; row_number < matrix.height; row_number++)
     {
         const size_t start = row_number * matrix.width;
-        const size_t length = matrix.width - row_number;
+        const size_t length = matrix.width + row_number + 1 - matrix.height;
         const size_t count = std::ranges::min(
             length,
             g_lower_triangular_weight->Generate(rng)
@@ -42,5 +43,7 @@ void LowerTriangular::Fill(SparseMatrix& matrix, std::mt19937_64& rng)
             indexes[location] = indexes.back();
             indexes.pop_back();
         }
+
+        matrix.index.push_back(matrix.data.size());
     }
 }

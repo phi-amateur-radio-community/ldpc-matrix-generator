@@ -27,4 +27,7 @@ Config::Config(const std::string_view& log_path)
 
     ldpc.height = ldpc.check;
     ldpc.width = ldpc.check + ldpc.data;
+
+    test.seed = config["Test"]["Seed"].value_or(std::random_device{}());
+    test.length = config["Test"]["Length"].value_or(64);
 }
