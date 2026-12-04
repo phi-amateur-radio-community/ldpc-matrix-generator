@@ -11,17 +11,10 @@
 
 #include <self/generate/Matrix.hpp>
 
-namespace TestData
-{
-    extern std::vector<uint64_t> data;
-
-    void Init(uint64_t seed, size_t length);
-}
-
 class LdpcEncoder
 {
 public:
-    LdpcEncoder(const SparseMatrix& matrix);
+    explicit LdpcEncoder(const SparseMatrix& matrix);
 
     void Load(std::vector<uint64_t>& code);
     void Encode() const;

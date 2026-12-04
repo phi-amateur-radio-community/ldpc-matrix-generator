@@ -37,6 +37,8 @@ struct Config
     {
         uint64_t seed;
         size_t length;
+        size_t noise_length;
+        double sigma;
     };
 
     General general{};

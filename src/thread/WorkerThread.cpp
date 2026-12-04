@@ -15,6 +15,7 @@
 
 #include <self/generate/method/LowerTriangular.hpp>
 #include <self/tester/Encoder.hpp>
+#include <self/tester/TestData.hpp>
 
 WorkerThread::WorkerThread(
     const size_t& number,
@@ -53,31 +54,46 @@ void WorkerThread::Run(const std::stop_token& st)
         LowerTriangular::Fill(matrix_, rng);
         LOG_TRACE(logger_, "Generate matrix \n{}", matrix_);
 
-        {// Test
-            LdpcEncoder encoder(matrix_);
+        LdpcEncoder encoder(matrix_);
+        LOG_TRACE(logger_, "Initialize the encoder");
 
-            std::vector<uint64_t> code;
+        std::vector<uint64_t> code;
+        encoder.Load(code);
+
+        size_t data_index = 0;
+        size_t noise_index = 0;
+        std::array<std::vector<double>, 64> signal;
+
+        for (std::vector<double>& data : signal)
+            data.resize(matrix_.width);
+
+        while (data_index < TestData::data.size())
+        {
+            code.resize(matrix_.width - matrix_.height);
             code.reserve(matrix_.width);
 
             for (size_t i = 0; i < matrix_.width - matrix_.height; i++)
-                code.push_back(TestData::data[i]);
-
-            encoder.Load(code);
-            for (uint64_t data : code)
-                std::cout << std::format("{:064b}", data) << std::endl;
-            for (size_t j = 0; j < matrix_.width - matrix_.height; j++)
-                std::cout << std::format("{:064b}", 0) << std::endl;
-            LOG_INFO(logger_, "");
-
-            for (size_t i = 0; i < matrix_.height; i++)
             {
-                encoder.EncodeStep();
-                for (uint64_t data : code)
-                    std::cout << std::format("{:064b}", data) << std::endl;
-                for (size_t j = 0; j < matrix_.width - matrix_.height - i - 1; j++)
-                    std::cout << std::format("{:064b}", 0) << std::endl;
-                LOG_INFO(logger_, "");
+                code[i] = TestData::data[data_index];
+                data_index++;
             }
+
+            encoder.Encode();
+
+            for (size_t i = 0; i < matrix_.width; i++)
+            {
+                for (size_t j = 0; j < 64; j++)
+                    signal[j][i] =
+                        (code[i] & (static_cast<uint64_t>(1) << j) ? 1.0 : -1.0)
+                        + TestData::noise[noise_index];
+                noise_index++;
+            }
+
+            { //TEST
+                LOG_INFO(logger_, "{}", signal.size());
+            }
+
+            code.clear();
         }
 
         sleep(10);

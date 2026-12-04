@@ -12,8 +12,7 @@
 #include <self/generate/GeneratorManagerThread.hpp>
 #include <self/thread/WorkerThread.hpp>
 #include <self/conf/Config.hpp>
-
-#include "self/tester/Encoder.hpp"
+#include <self/tester/TestData.hpp>
 
 int main(const int argc, char* argv[])
 {
@@ -32,7 +31,7 @@ int main(const int argc, char* argv[])
 
     LOG_INFO(logger, "Running seed: {}", config.general.seed);
 
-    TestData::Init(config.test.seed, config.test.length);
+    TestData::Init(config.test);
     LOG_DEBUG(logger, "Test data initialized");
 
     BlockingQueue<SeedRequest> seed_requests;

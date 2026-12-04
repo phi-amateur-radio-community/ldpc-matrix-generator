@@ -30,4 +30,6 @@ Config::Config(const std::string_view& log_path)
 
     test.seed = config["Test"]["Seed"].value_or(std::random_device{}());
     test.length = config["Test"]["Length"].value_or(64);
+    test.noise_length = test.length / ldpc.data * ldpc.width;
+    test.sigma = config["Test"]["Sigma"].value_or(0.5);
 }

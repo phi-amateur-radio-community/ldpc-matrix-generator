@@ -11,19 +11,6 @@
 
 #include <random>
 
-namespace TestData
-{
-    std::vector<uint64_t> data;
-
-    void Init(const uint64_t seed, const size_t length)
-    {
-        std::mt19937_64 rng(seed);
-        data.reserve(length);
-        for (size_t i = 0; i < length; i++)
-            data.push_back(rng());
-    }
-}
-
 LdpcEncoder::LdpcEncoder(const SparseMatrix& matrix)
     : matrix_(matrix)
 {}

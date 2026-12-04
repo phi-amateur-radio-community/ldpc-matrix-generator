@@ -12,3 +12,4 @@ Sigma = 0.5
 [Test]
 Seed = 0x0001
 Length = 64
+Sigma = 0.5
