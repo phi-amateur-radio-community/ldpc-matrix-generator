@@ -37,9 +37,9 @@ void LdpcDecoder::Load(std::vector<double>& signal)
 
 bool LdpcDecoder::Decode(const size_t max)
 {
-    check_nodes_.clear();
+    std::ranges::fill(check_nodes_, 0);
     size_t count = 0;
-    while (count++ <= max)
+    while (count++ < max)
     {
         if (Check()) return true;
         DecodeStep();
@@ -55,11 +55,11 @@ void LdpcDecoder::DecodeStep()
         double min = std::numeric_limits<double>::max();
         for (size_t index = decoder_matrix_.cn2vn_offsets[cn]; index < decoder_matrix_.cn2vn_offsets[cn + 1]; index++)
         {
-            double value = (*llr_)[decoder_matrix_.cn2vn_edges[index]] - check_nodes_[cn];
+            const double value = (*llr_)[decoder_matrix_.cn2vn_edges[index]] - check_nodes_[cn];
             sign ^= value < 0;
-            min = std::min(min, value);
+            min = std::min(min, abs(value));
         }
-        check_nodes_[cn] = alpha_ * (sign ? +min : -min) - check_nodes_[cn];
+        check_nodes_[cn] = alpha_ * (sign ? -min : min) - check_nodes_[cn];
     }
 
     for (size_t vn = 0; vn < decoder_matrix_.width; vn++)
@@ -75,9 +75,7 @@ bool LdpcDecoder::Check() const
     {
         bool sign = false;
         for (size_t index = decoder_matrix_.cn2vn_offsets[cn]; index < decoder_matrix_.cn2vn_offsets[cn + 1]; index++)
-        {
-            sign ^= code[index];
-        }
+            sign ^= code[decoder_matrix_.cn2vn_edges[index]];
         if (sign) return false;
     }
 

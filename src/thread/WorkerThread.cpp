@@ -7,11 +7,10 @@
 // Thread for worker.
 
 
-#include <iostream>
 #include <self/thread/WorkerThread.hpp>
 
+#include <iostream>
 #include <random>
-#include <unistd.h>
 
 #include <self/generate/method/LowerTriangular.hpp>
 #include <self/tester/Encoder.hpp>
