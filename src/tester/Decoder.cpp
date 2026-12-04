@@ -57,7 +57,7 @@ void LdpcDecoder::DecodeStep()
         {
             const double value = (*llr_)[decoder_matrix_.cn2vn_edges[index]] - check_nodes_[cn];
             sign ^= value < 0;
-            min = std::min(min, abs(value));
+            min = std::min(min, std::abs(value));
         }
         check_nodes_[cn] = alpha_ * (sign ? -min : min) - check_nodes_[cn];
     }
