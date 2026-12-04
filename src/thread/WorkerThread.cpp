@@ -60,6 +60,10 @@ void WorkerThread::Run(const std::stop_token& st)
         std::vector<uint64_t> code;
         encoder.Load(code);
 
+        { //TEST
+            TannerMatrix matrix = ToTannerMatrix(matrix_);
+        }
+
         size_t data_index = 0;
         size_t noise_index = 0;
         std::array<std::vector<double>, 64> signal;
@@ -84,14 +88,12 @@ void WorkerThread::Run(const std::stop_token& st)
             {
                 for (size_t j = 0; j < 64; j++)
                     signal[j][i] =
-                        (code[i] & (static_cast<uint64_t>(1) << j) ? 1.0 : -1.0)
+                        (code[i] & (static_cast<uint64_t>(1) << j) ? -1.0 : 1.0)
                         + TestData::noise[noise_index];
                 noise_index++;
             }
 
-            { //TEST
-                LOG_INFO(logger_, "{}", signal.size());
-            }
+            // TODO
 
             code.clear();
         }

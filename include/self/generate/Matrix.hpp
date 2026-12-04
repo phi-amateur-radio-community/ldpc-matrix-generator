@@ -51,12 +51,19 @@ struct SparseMatrix
 
 struct TannerMatrix
 {
-    std::vector<size_t> index;
-    std::vector<size_t> data;
+    std::vector<size_t> vn2cn_edges;
+    std::vector<size_t> vn2cn_offsets;
+
+    std::vector<size_t> cn2vn_edges;
+    std::vector<size_t> cn2vn_offsets;
+
     size_t width;
     size_t height;
+
+    TannerMatrix(size_t width, size_t height);
 };
 
 Matrix ToMatrix(const SparseMatrix& matrix);
+TannerMatrix ToTannerMatrix(const SparseMatrix& matrix);
 
 #include <self/generate/MatrixFormatter.tpp>

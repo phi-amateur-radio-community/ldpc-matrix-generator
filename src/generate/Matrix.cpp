@@ -7,6 +7,7 @@
 // Matrix.
 
 
+#include <iostream>
 #include <self/generate/Matrix.hpp>
 
 namespace MatrixUtil
@@ -75,10 +76,58 @@ SparseMatrix::SparseMatrix(const size_t width, const size_t height)
     : width(width), height(height)
 {}
 
+TannerMatrix::TannerMatrix(const size_t width, const size_t height)
+    : width(width), height(height)
+{}
+
 Matrix ToMatrix(const SparseMatrix& matrix)
 {
     Matrix result(matrix.width, matrix.height);
     for (const size_t location : matrix.data)
         result.Set(location);
+    return result;
+}
+
+TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
+{
+    TannerMatrix result(matrix.width, matrix.height);
+
+    result.cn2vn_offsets.resize(matrix.height + 1);
+    result.vn2cn_offsets.resize(matrix.width + 1);
+
+    std::vector<size_t> vn_number(matrix.width);
+
+    for (size_t cn = 0; cn < matrix.index.size() - 1; cn++)
+        for (size_t index = matrix.index[cn]; index < matrix.index[cn + 1]; index++)
+        {
+            const size_t vn_location = matrix.data[index] - cn * matrix.width;
+            vn_number[vn_location] ++;
+        }
+
+    result.vn2cn_offsets[0] = 0;
+    for (size_t i = 0; i < result.vn2cn_offsets.size() - 1; i++)
+    {
+        result.vn2cn_offsets[i + 1] = vn_number[i] + result.vn2cn_offsets[i];
+        vn_number[i] = result.vn2cn_offsets[i];
+    }
+
+    result.cn2vn_edges.reserve(matrix.data.size());
+    result.vn2cn_edges.resize(matrix.data.size());
+
+    for (size_t cn = 0; cn < matrix.index.size() - 1; cn++)
+    {
+        for (size_t index = matrix.index[cn]; index < matrix.index[cn + 1]; index++)
+        {
+            const size_t vn_location = matrix.data[index] - cn * matrix.width;
+            result.cn2vn_edges.push_back(vn_location);
+            result.vn2cn_edges[vn_number[vn_location]++] = cn;
+        }
+        result.cn2vn_offsets[cn + 1] = result.cn2vn_edges.size();
+    }
+
+    { //TEST
+        std::cout << std::format("CN2VN {} VN2CN {}", result.cn2vn_edges, result.vn2cn_edges) << std::endl;
+    }
+
     return result;
 }
