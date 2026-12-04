@@ -7,7 +7,6 @@
 // Matrix.
 
 
-#include <iostream>
 #include <self/generate/Matrix.hpp>
 
 namespace MatrixUtil
@@ -123,10 +122,6 @@ TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
             result.vn2cn_edges[vn_number[vn_location]++] = cn;
         }
         result.cn2vn_offsets[cn + 1] = result.cn2vn_edges.size();
-    }
-
-    { //TEST
-        std::cout << std::format("CN2VN {} VN2CN {}", result.cn2vn_edges, result.vn2cn_edges) << std::endl;
     }
 
     return result;

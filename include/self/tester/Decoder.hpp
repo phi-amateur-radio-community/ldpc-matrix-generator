@@ -3,28 +3,36 @@
 // Licensed under the Apache 2.0.
 // https://github.com/phi-amateur-radio-community/ldpc-matrix-generator
 // =======================================================================
-// Path /include/self/tester/Encoder.hpp
-// Header for LDPC encoder.
+// Path /include/self/tester/Decoder.hpp
+// Header for LDPC decoder.
 
 
 #pragma once
 
 #include <self/generate/Matrix.hpp>
 
-class LdpcEncoder
+class LdpcDecoder
 {
 public:
-    explicit LdpcEncoder(const SparseMatrix& matrix);
+    explicit LdpcDecoder(const SparseMatrix& matrix, double sigma, double alpha);
 
-    void Load(std::vector<uint64_t>& code);
-    void Encode() const;
+    [[nodiscard]] std::vector<bool> GetCode() const;
+    void Load(std::vector<double>& signal);
 
-    void EncodeStep() const;
+    bool Decode(size_t max);
+
+    void DecodeStep();
+    bool Check() const;
 
 private:
-    const SparseMatrix& matrix_;
-    std::vector<uint64_t>* code_ = nullptr;
+    const TannerMatrix decoder_matrix_;
+    const SparseMatrix& encoder_matrix_;
 
-    static constexpr uint64_t kOnes  = 0xFFFFFFFFFFFFFFFF;
-    static constexpr uint64_t kZeros = 0x0000000000000000;
+    const double frac_sigma_2_;
+    const double alpha_;
+
+    std::vector<double>* llr_{};
+
+    std::vector<double> check_nodes_;
+
 };

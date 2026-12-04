@@ -24,6 +24,7 @@ Config::Config(const std::string_view& log_path)
     ldpc.data = config["LDPC"]["Data"].value_or(64);
     ldpc.row_width = config["LDPC"]["RowWidth"].value_or(6.0);
     ldpc.sigma = config["LDPC"]["Sigma"].value_or(0.5);
+    ldpc.alpha = config["LDPC"]["Alpha"].value_or(0.8);
 
     ldpc.height = ldpc.check;
     ldpc.width = ldpc.check + ldpc.data;
@@ -32,4 +33,5 @@ Config::Config(const std::string_view& log_path)
     test.length = config["Test"]["Length"].value_or(64);
     test.noise_length = test.length / ldpc.data * ldpc.width;
     test.sigma = config["Test"]["Sigma"].value_or(0.5);
+    test.max = config["Test"]["Max"].value_or(16);
 }

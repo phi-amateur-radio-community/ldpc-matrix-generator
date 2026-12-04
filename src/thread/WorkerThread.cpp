@@ -17,6 +17,8 @@
 #include <self/tester/Encoder.hpp>
 #include <self/tester/TestData.hpp>
 
+#include "self/tester/Decoder.hpp"
+
 WorkerThread::WorkerThread(
     const size_t& number,
     const Config& config,
@@ -56,13 +58,10 @@ void WorkerThread::Run(const std::stop_token& st)
 
         LdpcEncoder encoder(matrix_);
         LOG_TRACE(logger_, "Initialize the encoder");
+        std::vector<uint64_t>& code = encoder.GetCode();
 
-        std::vector<uint64_t> code;
-        encoder.Load(code);
-
-        { //TEST
-            TannerMatrix matrix = ToTannerMatrix(matrix_);
-        }
+        LdpcDecoder decoder(matrix_, config_.test.sigma, config_.ldpc.alpha);
+        LOG_TRACE(logger_, "Initialize the decoder");
 
         size_t data_index = 0;
         size_t noise_index = 0;
@@ -70,6 +69,8 @@ void WorkerThread::Run(const std::stop_token& st)
 
         for (std::vector<double>& data : signal)
             data.resize(matrix_.width);
+
+        size_t false_count{0};
 
         while (data_index < TestData::data.size())
         {
@@ -93,14 +94,34 @@ void WorkerThread::Run(const std::stop_token& st)
                 noise_index++;
             }
 
-            // TODO
+            for (size_t i = 0; i < 64; i++)
+            {
+                decoder.Load(signal[i]);
+                decoder.Decode(config_.test.max);
+                std::vector<bool> decoded = decoder.GetCode();
+
+                bool result = true;
+                for (size_t j = 0; j < code.size(); j++)
+                {
+                    bool source = code[j] & (static_cast<uint64_t>(1) << i);
+                    result = decoded[j] ^ source;
+                    if (result)
+                    {
+                        false_count ++;
+                        break;
+                    }
+                }
+            }
 
             code.clear();
         }
 
-        sleep(10);
+        size_t count = TestData::data.size() / (matrix_.width - matrix_.height) * 64;
+
+        LOG_INFO(logger_, "Failed {}", static_cast<float>(false_count) / static_cast<float>(count));
 
         matrix_.data.clear();
+        matrix_.index.clear();
     }
 
     LOG_INFO(logger_, "Stopped");

@@ -15,25 +15,25 @@ LdpcEncoder::LdpcEncoder(const SparseMatrix& matrix)
     : matrix_(matrix)
 {}
 
-void LdpcEncoder::Load(std::vector<uint64_t>& code)
+std::vector<uint64_t>& LdpcEncoder::GetCode()
 {
-    code_ = &code;
+    return code_;
 }
 
-void LdpcEncoder::Encode() const
+void LdpcEncoder::Encode()
 {
-    while (code_->size() < matrix_.width)
+    while (code_.size() < matrix_.width)
         EncodeStep();
 }
 
-void LdpcEncoder::EncodeStep() const
+void LdpcEncoder::EncodeStep()
 {
-    const size_t index_code = code_->size();
-    const size_t index_data = code_->size() + matrix_.height - matrix_.width;
+    const size_t index_code = code_.size();
+    const size_t index_data = code_.size() + matrix_.height - matrix_.width;
 
-    code_->push_back(kZeros);
+    code_.push_back(0);
 
     for (size_t i = matrix_.index[index_data]; i < matrix_.index[index_data + 1]; i++)
-        (*code_)[index_code] ^= (*code_)[matrix_.data[i] - index_data * matrix_.width];
+        code_[index_code] ^= code_[matrix_.data[i] - index_data * matrix_.width];
 
 }

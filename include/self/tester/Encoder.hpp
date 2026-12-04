@@ -16,15 +16,12 @@ class LdpcEncoder
 public:
     explicit LdpcEncoder(const SparseMatrix& matrix);
 
-    void Load(std::vector<uint64_t>& code);
-    void Encode() const;
+    std::vector<uint64_t>& GetCode();
+    void Encode();
 
-    void EncodeStep() const;
+    void EncodeStep();
 
 private:
     const SparseMatrix& matrix_;
-    std::vector<uint64_t>* code_ = nullptr;
-
-    static constexpr uint64_t kOnes  = 0xFFFFFFFFFFFFFFFF;
-    static constexpr uint64_t kZeros = 0x0000000000000000;
+    std::vector<uint64_t> code_;
 };

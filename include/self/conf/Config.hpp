@@ -28,6 +28,7 @@ struct Config
         size_t data;
         double row_width;
         double sigma;
+        double alpha;
 
         size_t width;
         size_t height;
@@ -39,6 +40,7 @@ struct Config
         size_t length;
         size_t noise_length;
         double sigma;
+        size_t max;
     };
 
     General general{};
