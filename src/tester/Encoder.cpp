@@ -33,7 +33,7 @@ void LdpcEncoder::EncodeStep()
 
     code_.push_back(0);
 
-    for (size_t i = matrix_.index[index_data]; i < matrix_.index[index_data + 1]; i++)
-        code_[index_code] ^= code_[matrix_.data[i] - index_data * matrix_.width];
+    for (size_t i = matrix_.adjacency_list.offsets[index_data]; i < matrix_.adjacency_list.offsets[index_data + 1]; i++)
+        code_[index_code] ^= code_[matrix_.adjacency_list.neighbors[i]];
 
 }

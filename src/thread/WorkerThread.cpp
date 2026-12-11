@@ -119,8 +119,8 @@ void WorkerThread::Run(const std::stop_token& st)
 
         LOG_INFO(logger_, "Failed {}", static_cast<float>(false_count) / static_cast<float>(count));
 
-        matrix_.data.clear();
-        matrix_.index.clear();
+        matrix_.adjacency_list.neighbors.clear();
+        matrix_.adjacency_list.offsets.clear();
     }
 
     LOG_INFO(logger_, "Stopped");

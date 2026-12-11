@@ -82,8 +82,9 @@ TannerMatrix::TannerMatrix(const size_t width, const size_t height)
 Matrix ToMatrix(const SparseMatrix& matrix)
 {
     Matrix result(matrix.width, matrix.height);
-    for (const size_t location : matrix.data)
-        result.Set(location);
+    for (size_t row = 0; row < matrix.height; ++row)
+        for (size_t index = matrix.adjacency_list.offsets[row]; index < matrix.adjacency_list.offsets[row + 1]; ++index)
+            result.Set(row, matrix.adjacency_list.neighbors[index]);
     return result;
 }
 
@@ -96,10 +97,10 @@ TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
 
     std::vector<size_t> vn_number(matrix.width);
 
-    for (size_t cn = 0; cn < matrix.index.size() - 1; cn++)
-        for (size_t index = matrix.index[cn]; index < matrix.index[cn + 1]; index++)
+    for (size_t cn = 0; cn < matrix.height; cn++)
+        for (size_t index = matrix.adjacency_list.offsets[cn]; index < matrix.adjacency_list.offsets[cn + 1]; index++)
         {
-            const size_t vn_location = matrix.data[index] - cn * matrix.width;
+            const size_t vn_location = matrix.adjacency_list.neighbors[index];
             vn_number[vn_location] ++;
         }
 
@@ -110,14 +111,14 @@ TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
         vn_number[i] = result.vn2cn_offsets[i];
     }
 
-    result.cn2vn_edges.reserve(matrix.data.size());
-    result.vn2cn_edges.resize(matrix.data.size());
+    result.cn2vn_edges.reserve(matrix.adjacency_list.neighbors.size());
+    result.vn2cn_edges.resize(matrix.adjacency_list.neighbors.size());
 
-    for (size_t cn = 0; cn < matrix.index.size() - 1; cn++)
+    for (size_t cn = 0; cn < matrix.height; cn++)
     {
-        for (size_t index = matrix.index[cn]; index < matrix.index[cn + 1]; index++)
+        for (size_t index = matrix.adjacency_list.offsets[cn]; index < matrix.adjacency_list.offsets[cn + 1]; index++)
         {
-            const size_t vn_location = matrix.data[index] - cn * matrix.width;
+            const size_t vn_location = matrix.adjacency_list.neighbors[index];
             result.cn2vn_edges.push_back(vn_location);
             result.vn2cn_edges[vn_number[vn_location]++] = cn;
         }

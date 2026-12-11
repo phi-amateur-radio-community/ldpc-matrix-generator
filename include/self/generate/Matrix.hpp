@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <self/util/AdjacencyList.hpp>
 
 struct OffsetLocation
 {
@@ -41,8 +42,7 @@ struct Matrix
 
 struct SparseMatrix
 {
-    std::vector<size_t> index;
-    std::vector<size_t> data;
+    AdjacencyList adjacency_list;
     size_t width;
     size_t height;
 

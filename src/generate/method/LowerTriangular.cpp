@@ -16,7 +16,7 @@ void LowerTriangular::Init(GaussianWeight& weight)
 
 void LowerTriangular::Fill(SparseMatrix& matrix, std::mt19937_64& rng)
 {
-    matrix.index.push_back(0);
+    matrix.adjacency_list.offsets.push_back(0);
     for (size_t row_number = 0; row_number < matrix.height; row_number++)
     {
         const size_t start = row_number * matrix.width;
@@ -26,9 +26,9 @@ void LowerTriangular::Fill(SparseMatrix& matrix, std::mt19937_64& rng)
             g_lower_triangular_weight->Generate(rng)
         );
 
-        matrix.data.reserve(matrix.data.size() + count);
+        matrix.adjacency_list.neighbors.reserve(matrix.adjacency_list.neighbors.size() + count);
 
-        matrix.data.push_back(start + length - 1);
+        matrix.adjacency_list.neighbors.push_back(length - 1);
 
         std::vector<size_t> indexes(length);
         for (size_t i = 0; i < length; i++)
@@ -38,12 +38,12 @@ void LowerTriangular::Fill(SparseMatrix& matrix, std::mt19937_64& rng)
         {
             std::uniform_int_distribution<size_t> distribution(0, length - iteration_count);
             const size_t location = distribution(rng);
-            matrix.data.push_back(indexes[location]);
+            matrix.adjacency_list.neighbors.push_back(indexes[location] - start);
 
             indexes[location] = indexes.back();
             indexes.pop_back();
         }
 
-        matrix.index.push_back(matrix.data.size());
+        matrix.adjacency_list.offsets.push_back(matrix.adjacency_list.neighbors.size());
     }
 }
