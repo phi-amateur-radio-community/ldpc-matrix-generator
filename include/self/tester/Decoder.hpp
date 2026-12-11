@@ -22,7 +22,7 @@ public:
     bool Decode(size_t max);
 
     void DecodeStep();
-    bool Check() const;
+    [[nodiscard]] bool Check() const;
 
 private:
     const TannerMatrix decoder_matrix_;
