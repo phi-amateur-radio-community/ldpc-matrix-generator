@@ -15,8 +15,7 @@
 #include <self/generate/method/LowerTriangular.hpp>
 #include <self/tester/Encoder.hpp>
 #include <self/tester/TestData.hpp>
-
-#include "self/tester/Decoder.hpp"
+#include <self/tester/Decoder.hpp>
 
 WorkerThread::WorkerThread(
     const size_t& number,

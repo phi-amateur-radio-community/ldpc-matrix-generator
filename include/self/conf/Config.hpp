@@ -20,6 +20,7 @@ struct Config
         size_t workers;
         uint64_t seed;
         uint64_t data_seed;
+        double storage_threshold;
     };
 
     struct Ldpc
