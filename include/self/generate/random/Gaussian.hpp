@@ -21,9 +21,10 @@ public:
           max_weight_(max_weight)
     {}
 
-    size_t Generate(std::mt19937_64& rng)
+    size_t Generate(std::mt19937_64& rng) const
     {
-        const double value = distribution_(rng);
+        std::normal_distribution<> distribution(distribution_.param());
+        const double value = distribution(rng);
 
         const auto rounded = static_cast<size_t>(std::round(value));
 
