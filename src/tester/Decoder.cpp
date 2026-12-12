@@ -14,30 +14,33 @@ LdpcDecoder::LdpcDecoder(const SparseMatrix& matrix, const double sigma, const d
     , encoder_matrix_(matrix)
     , frac_sigma_2_(1 / (sigma * sigma))
     , alpha_(alpha)
-    , check_nodes_(decoder_matrix_.height)
+    , check_to_variable_messages_(matrix.adjacency_list.neighbors.size())
 {}
 
 std::vector<bool> LdpcDecoder::GetCode() const
 {
     std::vector<bool> code;
-    code.reserve(llr_->size());
+    code.reserve(posterior_llr_->size());
 
-    for (const double& signal : *llr_)
-        code.push_back(signal < 0);
+    for (const double& llr : *posterior_llr_)
+        code.push_back(llr < 0);
 
     return code;
 }
 
-void LdpcDecoder::Load(std::vector<double>& signal)
+void LdpcDecoder::Load(std::vector<double>& received_signal)
 {
-    llr_ = &signal;
-    for (double& llr : *llr_)
-        llr = 2 * llr * frac_sigma_2_;
+    posterior_llr_ = &received_signal;
+    channel_llr_.resize(received_signal.size());
+    for (size_t variable = 0; variable < received_signal.size(); variable++)
+        channel_llr_[variable] = 2 * received_signal[variable] * frac_sigma_2_;
+    received_signal = channel_llr_;
 }
 
 bool LdpcDecoder::Decode(const size_t max)
 {
-    std::ranges::fill(check_nodes_, 0);
+    std::ranges::fill(check_to_variable_messages_, 0);
+    *posterior_llr_ = channel_llr_;
     size_t count = 0;
     while (count++ < max)
     {
@@ -49,29 +52,49 @@ bool LdpcDecoder::Decode(const size_t max)
 
 void LdpcDecoder::DecodeStep()
 {
-    for (size_t cn = 0; cn < check_nodes_.size(); cn++)
+    for (size_t cn = 0; cn < decoder_matrix_.height; cn++)
     {
-        bool sign = false;
-        double min = std::numeric_limits<double>::max();
-        for (size_t index = decoder_matrix_.check_to_variable.offsets[cn]; index < decoder_matrix_.check_to_variable.offsets[cn + 1]; index++)
+        bool total_sign = false;
+        double smallest_first = std::numeric_limits<double>::infinity();
+        double smallest_second = std::numeric_limits<double>::infinity();
+        size_t smallest_first_edge = std::numeric_limits<size_t>::max();
+        for (size_t edge = decoder_matrix_.check_to_variable.offsets[cn]; edge < decoder_matrix_.check_to_variable.offsets[cn + 1]; edge++)
         {
-            const double value = (*llr_)[decoder_matrix_.check_to_variable.neighbors[index]] - check_nodes_[cn];
-            sign ^= value < 0;
-            min = std::min(min, std::abs(value));
+            const size_t variable = decoder_matrix_.check_to_variable.neighbors[edge];
+            const double extrinsic = (*posterior_llr_)[variable] - check_to_variable_messages_[edge];
+            total_sign ^= extrinsic < 0;
+            const double magnitude = std::abs(extrinsic);
+            if (magnitude < smallest_first)
+            {
+                smallest_second = smallest_first;
+                smallest_first = magnitude;
+                smallest_first_edge = edge;
+            }
+            else if (magnitude < smallest_second)
+                smallest_second = magnitude;
         }
-        check_nodes_[cn] = alpha_ * (sign ? -min : min) - check_nodes_[cn];
+
+        for (size_t edge = decoder_matrix_.check_to_variable.offsets[cn]; edge < decoder_matrix_.check_to_variable.offsets[cn + 1]; edge++)
+        {
+            const size_t variable = decoder_matrix_.check_to_variable.neighbors[edge];
+            const double extrinsic = (*posterior_llr_)[variable] - check_to_variable_messages_[edge];
+            const double magnitude = edge == smallest_first_edge ? smallest_second : smallest_first;
+            const bool output_sign = total_sign ^ (extrinsic < 0);
+            check_to_variable_messages_[edge] = alpha_ * (output_sign ? -magnitude : magnitude);
+        }
     }
 
-    for (size_t vn = 0; vn < decoder_matrix_.width; vn++)
-        for (size_t index = decoder_matrix_.variable_to_check.offsets[vn]; index < decoder_matrix_.variable_to_check.offsets[vn + 1]; index++)
-            (*llr_)[vn] += check_nodes_[decoder_matrix_.variable_to_check.neighbors[index]];
+    *posterior_llr_ = channel_llr_;
+    for (size_t cn = 0; cn < decoder_matrix_.height; cn++)
+        for (size_t edge = decoder_matrix_.check_to_variable.offsets[cn]; edge < decoder_matrix_.check_to_variable.offsets[cn + 1]; edge++)
+            (*posterior_llr_)[decoder_matrix_.check_to_variable.neighbors[edge]] += check_to_variable_messages_[edge];
 }
 
 bool LdpcDecoder::Check() const
 {
     std::vector<bool> code = GetCode();
 
-    for (size_t cn = 0; cn < check_nodes_.size(); cn++)
+    for (size_t cn = 0; cn < decoder_matrix_.height; cn++)
     {
         bool sign = false;
         for (size_t index = decoder_matrix_.check_to_variable.offsets[cn]; index < decoder_matrix_.check_to_variable.offsets[cn + 1]; index++)

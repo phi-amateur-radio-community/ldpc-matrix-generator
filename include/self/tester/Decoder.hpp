@@ -31,8 +31,9 @@ private:
     const double frac_sigma_2_;
     const double alpha_;
 
-    std::vector<double>* llr_{};
+    std::vector<double>* posterior_llr_{};
 
-    std::vector<double> check_nodes_;
+    std::vector<double> channel_llr_;
+    std::vector<double> check_to_variable_messages_;
 
 };
