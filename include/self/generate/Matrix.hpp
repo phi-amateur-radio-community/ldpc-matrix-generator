@@ -51,11 +51,8 @@ struct SparseMatrix
 
 struct TannerMatrix
 {
-    std::vector<size_t> vn2cn_edges;
-    std::vector<size_t> vn2cn_offsets;
-
-    std::vector<size_t> cn2vn_edges;
-    std::vector<size_t> cn2vn_offsets;
+    AdjacencyList variable_to_check;
+    AdjacencyList check_to_variable;
 
     size_t width;
     size_t height;

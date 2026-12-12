@@ -92,8 +92,8 @@ TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
 {
     TannerMatrix result(matrix.width, matrix.height);
 
-    result.cn2vn_offsets.resize(matrix.height + 1);
-    result.vn2cn_offsets.resize(matrix.width + 1);
+    result.check_to_variable.offsets.resize(matrix.height + 1);
+    result.variable_to_check.offsets.resize(matrix.width + 1);
 
     std::vector<size_t> vn_number(matrix.width);
 
@@ -104,25 +104,25 @@ TannerMatrix ToTannerMatrix(const SparseMatrix& matrix)
             vn_number[vn_location] ++;
         }
 
-    result.vn2cn_offsets[0] = 0;
-    for (size_t i = 0; i < result.vn2cn_offsets.size() - 1; i++)
+    result.variable_to_check.offsets[0] = 0;
+    for (size_t i = 0; i < result.variable_to_check.offsets.size() - 1; i++)
     {
-        result.vn2cn_offsets[i + 1] = vn_number[i] + result.vn2cn_offsets[i];
-        vn_number[i] = result.vn2cn_offsets[i];
+        result.variable_to_check.offsets[i + 1] = vn_number[i] + result.variable_to_check.offsets[i];
+        vn_number[i] = result.variable_to_check.offsets[i];
     }
 
-    result.cn2vn_edges.reserve(matrix.adjacency_list.neighbors.size());
-    result.vn2cn_edges.resize(matrix.adjacency_list.neighbors.size());
+    result.check_to_variable.neighbors.reserve(matrix.adjacency_list.neighbors.size());
+    result.variable_to_check.neighbors.resize(matrix.adjacency_list.neighbors.size());
 
     for (size_t cn = 0; cn < matrix.height; cn++)
     {
         for (size_t index = matrix.adjacency_list.offsets[cn]; index < matrix.adjacency_list.offsets[cn + 1]; index++)
         {
             const size_t vn_location = matrix.adjacency_list.neighbors[index];
-            result.cn2vn_edges.push_back(vn_location);
-            result.vn2cn_edges[vn_number[vn_location]++] = cn;
+            result.check_to_variable.neighbors.push_back(vn_location);
+            result.variable_to_check.neighbors[vn_number[vn_location]++] = cn;
         }
-        result.cn2vn_offsets[cn + 1] = result.cn2vn_edges.size();
+        result.check_to_variable.offsets[cn + 1] = result.check_to_variable.neighbors.size();
     }
 
     return result;

@@ -53,9 +53,9 @@ void LdpcDecoder::DecodeStep()
     {
         bool sign = false;
         double min = std::numeric_limits<double>::max();
-        for (size_t index = decoder_matrix_.cn2vn_offsets[cn]; index < decoder_matrix_.cn2vn_offsets[cn + 1]; index++)
+        for (size_t index = decoder_matrix_.check_to_variable.offsets[cn]; index < decoder_matrix_.check_to_variable.offsets[cn + 1]; index++)
         {
-            const double value = (*llr_)[decoder_matrix_.cn2vn_edges[index]] - check_nodes_[cn];
+            const double value = (*llr_)[decoder_matrix_.check_to_variable.neighbors[index]] - check_nodes_[cn];
             sign ^= value < 0;
             min = std::min(min, std::abs(value));
         }
@@ -63,8 +63,8 @@ void LdpcDecoder::DecodeStep()
     }
 
     for (size_t vn = 0; vn < decoder_matrix_.width; vn++)
-        for (size_t index = decoder_matrix_.vn2cn_offsets[vn]; index < decoder_matrix_.vn2cn_offsets[vn + 1]; index++)
-            (*llr_)[vn] += check_nodes_[decoder_matrix_.vn2cn_edges[index]];
+        for (size_t index = decoder_matrix_.variable_to_check.offsets[vn]; index < decoder_matrix_.variable_to_check.offsets[vn + 1]; index++)
+            (*llr_)[vn] += check_nodes_[decoder_matrix_.variable_to_check.neighbors[index]];
 }
 
 bool LdpcDecoder::Check() const
@@ -74,8 +74,8 @@ bool LdpcDecoder::Check() const
     for (size_t cn = 0; cn < check_nodes_.size(); cn++)
     {
         bool sign = false;
-        for (size_t index = decoder_matrix_.cn2vn_offsets[cn]; index < decoder_matrix_.cn2vn_offsets[cn + 1]; index++)
-            sign ^= code[decoder_matrix_.cn2vn_edges[index]];
+        for (size_t index = decoder_matrix_.check_to_variable.offsets[cn]; index < decoder_matrix_.check_to_variable.offsets[cn + 1]; index++)
+            sign ^= code[decoder_matrix_.check_to_variable.neighbors[index]];
         if (sign) return false;
     }
 
